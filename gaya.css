@@ -1,0 +1,116 @@
+/* Gaya Dashboard PAM. Dimuat oleh app.py. */
+[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stHeaderActionElements"] {display: none !important}
+.block-container, [data-testid="stMainBlockContainer"] {max-width: none !important; padding: 0 !important}
+.block-container > div > [data-testid="stVerticalBlock"], .block-container > [data-testid="stVerticalBlock"] {gap: 0}
+p, li {font-size: 12px; margin: 0}
+[data-testid="stCaptionContainer"] p {font-size: 11px; color: #57738b}
+[data-testid="stCaptionContainer"] {color: #57738b; opacity: 1; margin: 0}
+h1 {font-size: 23px !important; font-weight: 700 !important; letter-spacing: -.6px; padding: 0 !important; color: #052e45}
+h1 [data-testid="stMarkdownBadge"], h1 .stMarkdownBadge {font-size: 12px; letter-spacing: 0; vertical-align: middle; margin-left: 12px}
+h2 {font-size: 15px !important; font-weight: 600 !important; padding: 0 !important; margin: 0 0 2px !important; color: #052e45}
+[data-testid="stMarkdownContainer"] {margin-bottom: 0 !important}
+
+/* Kepala dan navigasi */
+[data-testid="stLayoutWrapper"]:has(> .st-key-atas) {position: sticky; top: 0; z-index: 90; box-shadow: 0 3px 12px #17365612}
+.st-key-atas {gap: 0}
+.st-key-kepala, .st-key-navigasi, .st-key-isi {padding: 0 max(3vw, calc(50vw - 700px))}
+.st-key-kepala {background: #052e45; border-bottom: 4px solid #ec4050; padding-top: 17px; padding-bottom: 19px}
+.st-key-merek {gap: 14px}
+.st-key-merek [data-testid="stImage"] img {width: 44px !important; max-width: 44px}
+.st-key-judul {gap: 2px}
+.st-key-judul p {color: #9fd7e9; font-size: 10px; letter-spacing: 1.4px}
+.st-key-judul h2 {color: white; font-size: 18px !important}
+.st-key-judul .stMarkdownBadge, .st-key-judul [data-testid="stMarkdownBadge"] {background: #ec4050 !important; color: white !important; font-size: 9px; font-weight: 600; letter-spacing: .8px}
+.st-key-kepala label p {color: #9fd7e9 !important; font-size: 10px; letter-spacing: 1.4px; font-weight: 400}
+.st-key-kepala [data-baseweb="select"] > div {border: 0; background: white; min-height: 37px; font-size: 12px; font-weight: 500; color: #0a3958}
+.st-key-kepala [data-testid="stSelectbox"]:has([aria-disabled="true"]) [data-baseweb="select"] > div, .st-key-kepala [data-baseweb="select"] > div:has(input:disabled) {background: #97abb6}
+.st-key-navigasi {background: white; gap: 25px}
+.st-key-navigasi button {padding: 14px 0 !important; border: 0 !important; border-bottom: 3px solid white !important; border-radius: 0; color: #536e82; min-height: 0}
+.st-key-navigasi button p {font-size: 12px; font-weight: 500; white-space: pre}
+.st-key-navigasi button:hover, .st-key-navigasi [class*="st-key-nav_on"] button {color: #0074a9 !important; border-color: #149ac7 !important}
+
+/* Isi */
+.st-key-isi {gap: 15px; padding-top: 20px; padding-bottom: 24px}
+.st-key-isi [data-testid="stHorizontalBlock"] {gap: 15px}
+[class*="st-key-kartu_"] {background: white; border: 1px solid #e1eaf2; border-radius: 12px; padding: 17px; box-shadow: 0 3px 9px #183c5504; gap: 8px}
+[class*="st-key-kpi"] {background: white; border: 1px solid #e1eaf2; border-top: 3px solid #056fa7; border-radius: 12px; padding: 17px; gap: 3px; min-height: 124px}
+[class*="st-key-kpi"] h3 {font-size: 27px !important; font-weight: 600 !important; letter-spacing: -.6px; padding: 0 !important; margin: 0 !important; line-height: 1.35; color: #056fa7}
+[class*="st-key-kpi"] h4 {font-size: 22px !important; font-weight: 600 !important; letter-spacing: -.6px; padding: 0 !important; margin: 0 !important; line-height: 1.35; color: #056fa7}
+[class*="st-key-kpi2"] {border-top-color: #00998c} [class*="st-key-kpi2"] :is(h3, h4) {color: #00998c}
+[class*="st-key-kpi3"] {border-top-color: #395f94} [class*="st-key-kpi3"] :is(h3, h4) {color: #395f94}
+[class*="st-key-kpi4"] {border-top-color: #db3849} [class*="st-key-kpi4"] :is(h3, h4) {color: #db3849}
+[class*="st-key-catatan"] {background: #e6f5f9; padding: 14px; border-radius: 9px}
+[class*="st-key-catatan"] p {color: #154661; line-height: 1.8}
+[class*="st-key-samping"] {background: #eff7fb; border-radius: 14px; padding: 20px; gap: 6px}
+[class*="st-key-samping"] p {line-height: 1.8}
+.st-key-pilihan_model {background: #e6f8f3; border: 1px solid #d4efe7; border-radius: 12px; padding: 17px; gap: 3px}
+.st-key-pilihan_model :is(p, h2) {color: #006b5a !important; font-weight: 600}
+.st-key-saring {background: white; border: 1px solid #e1eaf2; border-top: 3px solid #0788ab; border-radius: 12px; padding: 17px}
+.st-key-saring label p {font-size: 12px; font-weight: 600; color: #17435b}
+.st-key-saring [data-baseweb="select"] > div {background: #f0f7fc; border: 1px solid #cde1e9; font-size: 12px}
+[class*="st-key-fokus"] [data-baseweb="select"] > div {background: #edf6fc; border: 0; font-size: 12px}
+[class*="st-key-kanan"] {text-align: right}
+[data-testid="stExpander"] details {border: 1px solid #e1eaf2; border-radius: 12px}
+[data-testid="stExpander"] summary p {color: #07678f; font-weight: 600; font-size: 12px}
+.st-key-isi hr {margin: 0}
+
+/* Tombol */
+[data-testid="stDownloadButton"] button, .st-key-tutup button {background: #086a96; color: white; border: 0; min-height: 37px}
+[data-testid="stDownloadButton"] button:hover {background: #07587d; color: white}
+[data-testid="stDownloadButton"] button p {font-size: 12px; font-weight: 500}
+.st-key-target {background: white; border-radius: 10px; padding: 5px; gap: 4px; width: fit-content}
+.st-key-target button {border: 0 !important; border-radius: 7px; padding: 9px 13px !important; min-height: 0; background: white}
+.st-key-target button p {font-size: 12px; font-weight: 500}
+.st-key-target [class*="st-key-tab_on"] button {background: #086a96 !important; color: white !important}
+.st-key-strip [data-testid="stHorizontalBlock"] {gap: 5px !important}
+.st-key-strip button {border: 0 !important; padding: 6px 0 !important; width: 100%; border-radius: 7px}
+.st-key-strip button p {font-size: 11px; font-weight: 600; line-height: 1.5}
+.st-key-strip button p + p {font-size: 16px}
+[class*="st-key-risiko_Rendah"] button {background: #e1f6ee !important; color: #007359 !important}
+[class*="st-key-risiko_Sedang"] button {background: #fff1d5 !important; color: #a75200 !important}
+[class*="st-key-risiko_Tinggi"] button {background: #ffe6e9 !important; color: #b92337 !important}
+[class*="st-key-risiko_"] button:hover {box-shadow: inset 0 0 0 2px currentColor}
+
+/* Tabel */
+[data-testid="stTable"] table {border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; border: 0}
+[data-testid="stTable"] :is(td, th) {padding: 11px 9px !important; border: 0 !important; border-bottom: 1px solid #eaf0f6 !important; font-size: 12px; text-align: left !important}
+[data-testid="stTable"] thead th {background: #eff6fa; font-weight: 500; color: #07354d !important; white-space: nowrap}
+[data-testid="stTable"] thead th:first-child, [data-testid="stTable"] tbody th {display: none}
+[data-testid="stTable"] tbody tr:hover {background: #f0f9ff}
+[class*="st-key-kisi"] {gap: 0 !important}
+[class*="st-key-kisi"] [data-testid="stHorizontalBlock"] {gap: 0 !important; border-bottom: 1px solid #eaf0f6; padding: 0 9px; min-height: 41px}
+[class*="st-key-kisi"] [data-testid="stHorizontalBlock"]:hover {background: #f0f9ff}
+[class*="st-key-kisi"] button {border: 0 !important; padding: 0 !important; min-height: 24px; justify-content: flex-start; text-align: left}
+[class*="st-key-kisi"] button p {font-size: 12px}
+[class*="st-key-kisi"] [class*="st-key-baris"] button p {font-weight: 600; color: #006e99}
+[class*="st-key-kisi"] [class*="st-key-baris"] button:hover p {text-decoration: underline}
+[class*="st-key-tajuk"] [data-testid="stHorizontalBlock"] {background: #eff6fa}
+[class*="st-key-tajuk"] p {font-weight: 500}
+[class*="st-key-jumlah"] [data-testid="stHorizontalBlock"] {background: #e6f8f3 !important}
+[class*="st-key-jumlah"] p {font-weight: 600; color: #006b5a}
+[class*="st-key-gulir"] {max-height: 54vh; overflow: auto; flex-wrap: nowrap}
+
+/* Jendela rincian */
+[data-testid="stDialog"] [role="dialog"] {width: min(930px, 94vw); border-radius: 16px; background: white}
+.st-key-kembali button {border: 0 !important; padding: 0 !important; color: #006e99}
+.st-key-kembali button p {font-weight: 600; font-size: 13px}
+.st-key-kaki p {text-align: center}
+
+@media (max-width: 800px) {
+  [data-testid="stLayoutWrapper"]:has(> .st-key-atas) {position: static}
+  [class*="st-key-kisi"] {overflow-x: auto}
+  [class*="st-key-kisi"] [data-testid="stHorizontalBlock"] {flex-wrap: nowrap; min-width: 640px}
+}
+.st-key-nilai_Laka h2 {color: #056fa7} .st-key-nilai_Kunjungan h2 {color: #00998c} .st-key-nilai_Klaim h2 {color: #395f94}
+.st-key-peta, [class*="st-key-peta"] {background: #abc5d9; border-radius: 8px; overflow: hidden}
+[data-testid="stMarkdown"] [data-testid="stMarkdownContainer"] {font-size: 12px}
+[data-testid="stMarkdown"] [data-testid="stMarkdownContainer"] p {font-size: inherit}
+[data-testid="stTable"] [data-testid="stMarkdownContainer"], [data-testid="stTable"] p {font-size: 12px}
+.st-key-judul [data-testid="stMarkdownContainer"] {font-size: 10px !important}
+.stMarkdownBadge {padding: 5px 10px !important; border-radius: 6px !important}
+.st-key-judul .stMarkdownBadge {padding: 2px 7px !important; border-radius: 5px !important}
+[class*="st-key-kpi"] [data-testid="stColumn"] {min-width: 0}
+[data-baseweb="select"] > div {align-items: center}
+[data-baseweb="select"] > div > div:first-child {padding-top: 0; padding-bottom: 0; align-self: center}
+[class*="st-key-kanan_"] p span:nth-of-type(2), [class*="st-key-kiri_seluruh"] p span:nth-of-type(2) {color: #ef9342 !important}
+[class*="st-key-kanan_"] p span, [class*="st-key-kiri_"] p span {font-size: 16px; line-height: 1}

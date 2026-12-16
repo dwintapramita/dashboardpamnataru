@@ -1,0 +1,9 @@
+streamlit==1.50.0
+plotly==6.3.1
+pandas==2.3.3
+numpy==2.2.6
+pyarrow==21.0.0
+scipy==1.15.3
+joblib==1.5.2
+xgboost-cpu==3.4.1; sys_platform != "darwin"
+xgboost==3.4.1; sys_platform == "darwin"
