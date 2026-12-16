@@ -11,11 +11,13 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from PIL import Image, ImageDraw
 
 import olah as o
 
 LOGO = str(Path(__file__).parent / "static/logo.svg")
 st.set_page_config(page_title="PAM | Keselamatan Transportasi", page_icon=LOGO, layout="wide")
+st.html(Path(__file__).parent / "static/poppins.css")
 st.html(Path(__file__).with_name("gaya.css"))
 
 BIRU, JINGGA, MERAH, ABU = "#0579ae", "#ef9342", "#dc4853", "#a6b5c3"
@@ -57,10 +59,19 @@ def kpi(wadah, n, label, nilai, catatan="", garis=None):
     if catatan:
         (kiri if garis is not None else c).caption(catatan)
     if garis is not None:
-        fig = go.Figure(go.Scatter(y=garis, mode="lines", line=dict(color=list(WARNA.values())[n - 1], width=2.2), hoverinfo="skip"))
-        fig.update_xaxes(visible=False, fixedrange=True)
-        fig.update_yaxes(visible=False, fixedrange=True, range=[0, max(garis) * 1.08])
-        gambar(kanan, fig, 52, f"garis{n}", 0)
+        kanan.image(garis_mini(garis, list(WARNA.values())[n - 1]), width="stretch")
+
+
+def garis_mini(nilai, warna):
+    """Garis tren kecil sebagai gambar, supaya ukurannya selalu mengikuti kartu."""
+    lebar, tinggi, tepi = 1200, 480, 24
+    y = np.array(nilai, float)
+    y = tepi + (tinggi - 2 * tepi) * (1 - y / max(y.max(), 1e-9))
+    titik = [(float(a), float(b)) for a, b in zip(np.linspace(tepi, lebar - tepi, len(y)), y)]
+    gmb = Image.new("RGBA", (lebar, tinggi), warna + "00")
+    pena = ImageDraw.Draw(gmb)
+    pena.line(titik, fill=warna, width=22, joint="curve")
+    return gmb.resize((lebar // 3, tinggi // 3), Image.LANCZOS)
 
 
 def gambar(wadah, fig, tinggi, kunci_, tepi=6):
@@ -140,9 +151,9 @@ def dua_arah(wadah, nama, nilai, teks, warna, kunci_):
                            customdata=list(zip(nama, teks)), hovertemplate="%{customdata[0]}: %{customdata[1]}<extra></extra>"))
     for i, (a, b) in enumerate(zip(nama, teks)):
         fig.add_annotation(x=0, xref="paper", y=i, text=a, showarrow=False, xanchor="left")
-        fig.add_annotation(x=.9, xref="paper", y=i, text=f"<b>{b}</b>", showarrow=False, xanchor="left")
+        fig.add_annotation(x=1, xref="paper", y=i, text=f"<b>{b}</b>", showarrow=False, xanchor="right")
     fig.add_vline(x=0, line=dict(color="#b7cddd", width=2))
-    fig.update_xaxes(visible=False, range=[-batas * 1.02, batas * 1.02], domain=[.36, .88], fixedrange=True)
+    fig.update_xaxes(visible=False, range=[-batas * 1.02, batas * 1.02], domain=[.36, .84], fixedrange=True)
     fig.update_yaxes(visible=False, range=[len(y) - .5, -.5], fixedrange=True)
     gambar(wadah, fig, 34 * len(y), kunci_, 0)
 
@@ -293,7 +304,7 @@ def peta(wadah):
                     customdata=[f"{r.kota} • {r.kecamatan}<br>{r.Laka} laka, {r.MD} MD, {r.LL} LL" for r in z.itertuples()],
                     hovertemplate="%{customdata}<extra></extra>")
     fig.update_xaxes(visible=False, range=[0, 1000], fixedrange=True)
-    fig.update_yaxes(visible=False, range=[440, 0], fixedrange=True)
+    fig.update_yaxes(visible=False, range=[440, 0], fixedrange=True, scaleanchor="x", constrain="range")
     gambar(c, fig, 355, "peta", 0)
     c.markdown(":red[●] Ada MD　 :blue[●] Tanpa MD　 · Ukuran titik mengikuti jumlah laka.")
     c.caption("Titik memakai rata-rata koordinat laka per kecamatan. Titik berdekatan digeser dengan garis penunjuk. Pilih kota untuk memperbesar. Peta dasar GSHHG.")
@@ -313,7 +324,7 @@ def ringkasan():
     r = r.sort_values(ss.urut, ascending=not ss.turun).reset_index(drop=True)
     judul(r.assign(Cakupan=r.Cakupan.map(nama)))
 
-    k = st.columns(4)
+    k = st.container(key="deret_kpi").columns(4)
     for n, t in [(1, "Laka"), (2, "Kunjungan")]:
         kpi(k[n - 1], n, o.LABEL[t], o.angka(h[t].sum()), ubah(h[t].sum(), h[t + "_lalu"].sum()) + " vs PAM lalu", h[t].tolist())
     uang, uang_lalu, p = h.Nominal_prediksi.sum(), h.Pengajuan.sum(), puncak("Laka")
@@ -321,7 +332,7 @@ def ringkasan():
         f"**{o.angka(h.Klaim.sum())} berkas**  \nPAM lalu {o.rupiah(uang_lalu)} · {ubah(uang, uang_lalu)}")
     kpi(k[3], 4, "Puncak laka", o.tgl(p.tanggal), f"{o.hari(p.hari_relatif_pam)} · {o.angka(p.Laka)} kejadian")
 
-    a, b = st.columns([1.7, 1])
+    a, b = st.container(key="tumpuk_peta").columns([1.7, 1])
     peta(a)
     c = kartu("Pertumbuhan volume laka", f"Dibandingkan dengan {nama_lalu}", b, "stretch")
     jumlah = [int((r.Prioritas == x).sum()) for x in LENCANA]
@@ -364,11 +375,11 @@ def isi_profil():
 def profil_historis():
     z = isi_profil()
     judul(z, lampau=True)
-    for n, (w, label, v) in enumerate(zip(st.columns(4), ["Kejadian laka", "Total korban", "Korban MD awal", "Korban LL awal"],
+    for n, (w, label, v) in enumerate(zip(st.container(key="deret_kpi").columns(4), ["Kejadian laka", "Total korban", "Korban MD awal", "Korban LL awal"],
                                           [h.Laka_lalu.sum(), (h.MD_lalu + h.LL_lalu).sum(), h.MD_lalu.sum(), h.LL_lalu.sum()]), 1):
         kpi(w, n, label, o.angka(v))
     for i in range(0, len(PROFIL), 2):
-        for w, (nama, teks) in zip(st.columns([1.7, 1], vertical_alignment="center"), PROFIL[i:i + 2]):
+        for w, (nama, teks) in zip(st.container(key=f"tumpuk_profil_{i}").columns([1.7, 1], vertical_alignment="center"), PROFIL[i:i + 2]):
             a = z[z.variabel == nama]
             if nama == "kelompok_usia":
                 a = a.set_index("kategori").reindex(["0–5", "6–25", "26–55", "≥56"]).dropna().reset_index()
@@ -453,7 +464,7 @@ def prediksi_harian():
     with st.container(key="target", horizontal=True):
         for x in o.TARGET:
             st.button(o.LABEL[x], key=f"tab_{'on' if x == t else 'off'}_{x}", on_click=atur, kwargs=dict(target=x))
-    k = st.columns(4)
+    k = st.container(key="deret_kpi").columns(4)
     uang, uang_lalu = h.Nominal_prediksi.sum(), h.Pengajuan.sum()
     if t == "Klaim":
         q = puncak("Nominal_prediksi")
@@ -499,7 +510,7 @@ def prediksi_harian():
         kepala_ = ["Tanggal", "Hari", "Estimasi nominal", "Nominal PAM lalu", "Δ nominal", "Pengajuan", "Pengajuan PAM lalu", "Δ jumlah"]
         depan = [[o.rupiah(a), o.rupiah(b), ubah(a, b)] for a, b in zip([*h.Nominal_prediksi, uang], [*h.Pengajuan, uang_lalu])]
         nilai = [a + b for a, b in zip(depan, jumlah)]
-    kisi(c, "harian", kepala_, [[a, b, *n] for a, b, n in zip(r.Tanggal, label_hari, nilai)], [1.3, .7, 1.5, 1.9, 1, 1, 1, 1.1][:len(kepala_)],
+    kisi(c, "harian", kepala_, [[a, b, *n] for a, b, n in zip(r.Tanggal, label_hari, nilai)], [1.3, .6, 1.4, 1.7, 1, 1, 1, 1.4][:len(kepala_)],
          lambda i: dict(rinci=None), total=["Total", "", *nilai[-1]])
     buka = next((i for i in range(len(h)) if ss.get(f"baris_harian_{i}")), buka)
 
@@ -537,7 +548,7 @@ def evaluasi(t):
 
     f = o.faktor(t, pam, kode_)
     c = kartu(f"Faktor prediksi · {o.LABEL[t]}", f"Rata-rata kontribusi SHAP • {nama} • per hari sebelum rekonsiliasi. Urutan mengikuti besar kontribusi bersih.")
-    a, b = c.columns([1.7, 1], vertical_alignment="center")
+    a, b = c.container(key="tumpuk_shap").columns([1.7, 1], vertical_alignment="center")
     legenda(a, (BIRU, "Menurunkan prediksi"), (MERAH, "Menaikkan prediksi"))
     nilai = f["SHAP per hari"].head(10)
     dua_arah(a, [o.nama_fitur(n, t) for n in nilai.index], nilai.tolist(), [("+" if v > 0 else "") + o.angka(v, 3) for v in nilai],
@@ -601,7 +612,7 @@ def evaluasi_nominal(kode_, nama):
     e = (duga - nyata).abs()
     st.markdown("# Evaluasi nominal klaim")
     st.caption(f"Uji {nama_lalu} • {nama} · Berdasarkan tanggal pengajuan")
-    k = st.columns(4)
+    k = st.container(key="deret_kpi_nominal").columns(4)
     kpi(k[0], 1, "Estimasi nominal uji", o.rupiah(duga.sum()), f"**{o.angka(y.Terpilih.sum())} berkas**")
     kpi(k[1], 2, "Nominal aktual uji", o.rupiah(nyata.sum()), f"**{o.angka(y.Aktual.sum())} berkas**")
     kpi(k[2], 3, "MAE nominal harian", o.rupiah(e.mean()), "Rata-rata selisih absolut")
@@ -622,7 +633,7 @@ def rekomendasi():
     lok = o.baca("profil")
     lok = lok[(lok.periode_pam == lalu) & (lok.variabel == "lokasi_kejadian") & lok.kode_kantor.isin(kode)]
     lok = lok.assign(nama=[NAMA[k] + (" • Loket" if k in induk.index else "") for k in lok.kode_kantor]).sort_values(["jumlah", "nama", "kategori"], ascending=[False, True, True])
-    p, k = puncak("Laka"), st.columns(4)
+    p, k = puncak("Laka"), st.container(key="deret_kpi").columns(4)
     kpi(k[0], 1, "Prediksi laka", o.angka(h.Laka.sum()), ubah(h.Laka.sum(), h.Laka_lalu.sum()) + " vs PAM lalu")
     kpi(k[1], 2, "Puncak laka", o.tgl(p.tanggal), o.hari(p.hari_relatif_pam))
     kpi(k[2], 3, "Jam terbanyak sebelumnya", jam.kategori.iloc[0] if len(jam) else "—", f"{o.angka(jam.jumlah.max() if len(jam) else 0)} kejadian")
@@ -633,7 +644,7 @@ def rekomendasi():
     c = kartu("Prediksi harian dan hari puncak", "Batang berwarna menandai prediksi tertinggi sebelum pembulatan. Setiap baris memiliki skala sendiri. Arahkan kursor untuk melihat tanggal dan jumlah.")
     for t, w in WARNA.items():
         p = puncak(t)
-        a, b, d = c.columns([1.2, 5.4, 1.3], vertical_alignment="center")
+        a, b, d = c.container(key=f"barispuncak_{t}").columns([1.2, 5.4, 1.3], vertical_alignment="center")
         a.markdown(f"## {o.LABEL[t]}")
         a.caption(f"{o.tgl(p.tanggal)} · {o.hari(p.hari_relatif_pam)}")
         fig = go.Figure(go.Bar(x=label_hari, y=h[t], customdata=[f"{o.tgl(x)} · {q} • {o.angka(n)} {o.SATUAN[t]}" for x, q, n in zip(h.tanggal, label_hari, h[t])],
@@ -663,7 +674,7 @@ def fatalitas():
     x1 = [100 * v[j] / v.kejadian if v.kejadian else 0 for j in jenis]
     x2 = [100 * v[j + "_fatal"] / v.fatal if v.fatal else 0 for j in jenis]
     c = kartu(f"Frekuensi dan fatalitas · {area}", f"{nama_lalu} · {o.angka(v.kejadian)} kejadian, termasuk {o.angka(v.fatal)} kejadian dengan korban MD. Satu kejadian dapat melibatkan beberapa jenis kendaraan.")
-    a, b = c.columns([1.7, 1], vertical_alignment="center")
+    a, b = c.container(key="tumpuk_fatal").columns([1.7, 1], vertical_alignment="center")
     legenda(a, (BIRU, "Seluruh laka"), (JINGGA, "Laka dengan MD"))
     y = list(range(5))
     fig = go.Figure([go.Bar(y=y, x=[-n for n in x1], orientation="h", width=.42, marker=dict(color="#1577b2", cornerradius=2), customdata=jenis, text=[o.angka(n, 2) + "%" for n in x1],
@@ -671,11 +682,11 @@ def fatalitas():
                      go.Bar(y=y, x=x2, orientation="h", width=.42, marker=dict(color="#ed902f", cornerradius=2), customdata=jenis, text=[o.angka(n, 2) + "%" for n in x2],
                             textposition="none", hovertemplate="%{customdata}: %{text} dari laka dengan MD<extra></extra>")])
     for i, j in enumerate(jenis):
-        for x, teks, jangkar in [(0, f"<b>{j}</b>", "left"), (.085, o.angka(x1[i], 2) + "%", "left"), (1, o.angka(x2[i], 2) + "%" if v.fatal else "—", "right")]:
-            fig.add_annotation(x=x, xref="paper", y=i, text=teks, showarrow=False, xanchor=jangkar)
+        for x, teks, jangkar, geser in [(0, f"<b>{j}</b>", "left", 0), (0, o.angka(x1[i], 2) + "%", "left", 66), (1, o.angka(x2[i], 2) + "%" if v.fatal else "—", "right", 0)]:
+            fig.add_annotation(x=x, xref="paper", y=i, text=teks, showarrow=False, xanchor=jangkar, xshift=geser)
     fig.add_vline(x=0, line=dict(color="#b7cddd", width=2))
     fig.update_layout(barmode="overlay")
-    fig.update_xaxes(visible=False, range=[-100, 100], domain=[.17, .92], fixedrange=True)
+    fig.update_xaxes(visible=False, range=[-100, 100], domain=[.24, .9], fixedrange=True)
     fig.update_yaxes(visible=False, range=[4.5, -.5], fixedrange=True)
     gambar(a, fig, 170, "fatal", 0)
     with b.container(key="samping_fatal"):
@@ -688,7 +699,7 @@ def fatalitas():
     w = o.baca("odds")
     w = w[w.periode_pam == lalu].sort_values("odds", ascending=False)
     c = kartu("Faktor yang berkaitan dengan fatalitas · Nasional", f"{nama_lalu} · Analisis regresi logistik eksploratif. Target berupa kejadian dengan sedikitnya satu korban MD.")
-    a, b = c.columns([1.7, 1], vertical_alignment="center")
+    a, b = c.container(key="tumpuk_odds").columns([1.7, 1], vertical_alignment="center")
     dua_arah(a, w.faktor.tolist(), np.log(w.odds).tolist(), [o.angka(n, 2) + "×" for n in w.odds],
              [ABU if lo <= 1 <= hi else MERAH if n > 1 else "#1677b3" for n, lo, hi in zip(w.odds, w.bawah, w.atas)], "odds")
     with b.container(key="samping_odds"):

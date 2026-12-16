@@ -1,4 +1,9 @@
 /* Gaya Dashboard PAM. Dimuat oleh app.py. */
+html {font-size: 13px !important}
+.stApp {background: #f3f6fa; color: #07354d}
+.stApp, .stApp :is(p, h1, h2, h3, h4, li, label, button, input, textarea, table, th, td, summary, div),
+[role="dialog"], [role="dialog"] :is(p, h1, h2, h3, h4, li, label, button, table, th, td, div),
+[data-baseweb="popover"] :is(ul, li, div), .js-plotly-plot text {font-family: Poppins, sans-serif !important}
 [data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stHeaderActionElements"] {display: none !important}
 .block-container, [data-testid="stMainBlockContainer"] {max-width: none !important; padding: 0 !important}
 .block-container > div > [data-testid="stVerticalBlock"], .block-container > [data-testid="stVerticalBlock"] {gap: 0}
@@ -96,11 +101,6 @@ h2 {font-size: 15px !important; font-weight: 600 !important; padding: 0 !importa
 .st-key-kembali button p {font-weight: 600; font-size: 13px}
 .st-key-kaki p {text-align: center}
 
-@media (max-width: 800px) {
-  [data-testid="stLayoutWrapper"]:has(> .st-key-atas) {position: static}
-  [class*="st-key-kisi"] {overflow-x: auto}
-  [class*="st-key-kisi"] [data-testid="stHorizontalBlock"] {flex-wrap: nowrap; min-width: 640px}
-}
 .st-key-nilai_Laka h2 {color: #056fa7} .st-key-nilai_Kunjungan h2 {color: #00998c} .st-key-nilai_Klaim h2 {color: #395f94}
 .st-key-peta, [class*="st-key-peta"] {background: #abc5d9; border-radius: 8px; overflow: hidden}
 [data-testid="stMarkdown"] [data-testid="stMarkdownContainer"] {font-size: 12px}
@@ -114,3 +114,61 @@ h2 {font-size: 15px !important; font-weight: 600 !important; padding: 0 !importa
 [data-baseweb="select"] > div > div:first-child {padding-top: 0; padding-bottom: 0; align-self: center}
 [class*="st-key-kanan_"] p span:nth-of-type(2), [class*="st-key-kiri_seluruh"] p span:nth-of-type(2) {color: #ef9342 !important}
 [class*="st-key-kanan_"] p span, [class*="st-key-kiri_"] p span {font-size: 16px; line-height: 1}
+
+/* Menyesuaikan lebar layar */
+[class*="st-key-kpi"] {overflow: hidden}
+[class*="st-key-kpi"] :is(h3, h4) {white-space: nowrap}
+[class*="st-key-kpi"] h4 {font-size: clamp(16px, 1.55vw, 22px) !important}
+[class*="st-key-kpi"] [data-testid="stHorizontalBlock"] {flex-wrap: nowrap}
+[class*="st-key-kpi"] [data-testid="stColumn"]:first-child {flex: 0 0 auto; width: auto; min-width: 0}
+[class*="st-key-kpi"] [data-testid="stColumn"]:last-child {flex: 1 1 0; width: auto; min-width: 0}
+[class*="st-key-kpi"] [data-testid="stImage"] img {max-width: 125px; margin-left: auto; display: block}
+[class*="st-key-kpi"] [data-testid="stElementToolbar"], .st-key-merek [data-testid="stElementToolbar"] {display: none}
+[data-testid="stTable"] {overflow-x: auto}
+[data-testid="stTable"] [data-testid="stMarkdownContainer"], [data-testid="stTable"] p {word-break: normal; overflow-wrap: normal}
+[data-testid="stDownloadButton"] button p {white-space: nowrap}
+.st-key-strip {overflow-x: auto}
+.st-key-strip [data-testid="stHorizontalBlock"] {flex-wrap: nowrap}
+.st-key-strip [data-testid="stColumn"] {min-width: 35px; flex: 1 0 35px}
+[class*="st-key-kisi"] {overflow-x: auto}
+[class*="st-key-kisi"] [data-testid="stHorizontalBlock"] {flex-wrap: nowrap}
+[class*="st-key-kisi"] [data-testid="stColumn"] {min-width: 0 !important}
+
+@media (max-width: 1150px) {
+  .st-key-kepala [data-testid="stHorizontalBlock"] {flex-wrap: wrap; row-gap: 10px}
+  .st-key-kepala [data-testid="stColumn"] {flex: 1 1 20%; min-width: 0; width: auto}
+  .st-key-kepala [data-testid="stColumn"]:first-child {flex: 1 1 100%}
+  .st-key-kepala [data-testid="stColumn"]:not(:first-child):not(:has([data-testid="stSelectbox"])) {display: none}
+  [class*="st-key-deret_kpi"] > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"], [class*="st-key-deret_kpi"] > [data-testid="stHorizontalBlock"] {flex-wrap: wrap}
+  [class*="st-key-deret_kpi"] > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"], [class*="st-key-deret_kpi"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {flex: 1 1 calc(50% - 15px); min-width: calc(50% - 15px)}
+  [class*="st-key-kpi"] h4 {font-size: 22px !important}
+}
+@media (max-width: 900px) {
+  [class*="st-key-tumpuk_"] > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"], [class*="st-key-tumpuk_"] > [data-testid="stHorizontalBlock"] {flex-direction: column; align-items: stretch}
+  [class*="st-key-tumpuk_"] > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"], [class*="st-key-tumpuk_"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {width: 100%; flex: 1 1 auto}
+  [class*="st-key-barispuncak_"] [data-testid="stHorizontalBlock"] {flex-wrap: wrap; row-gap: 0}
+  [class*="st-key-barispuncak_"] [data-testid="stColumn"] {flex: 1 1 calc(50% - 15px); min-width: calc(50% - 15px)}
+  [class*="st-key-barispuncak_"] [data-testid="stColumn"]:nth-child(2) {order: 3; flex: 1 1 100%}
+  [class*="st-key-barispuncak_"] [data-testid="stColumn"]:nth-child(3) {text-align: right}
+  [class*="st-key-kisi"] > * {min-width: 760px}
+  .st-key-navigasi {flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none}
+  .st-key-navigasi > * {flex: 0 0 auto}
+}
+@media (max-width: 640px) {
+  [data-testid="stLayoutWrapper"]:has(> .st-key-atas) {position: static}
+  .st-key-kepala [data-testid="stColumn"] {flex: 1 1 calc(50% - 15px)}
+  .st-key-isi {padding-top: 14px; gap: 10px}
+  [class*="st-key-kartu_"], [class*="st-key-kpi"] {padding: 12px}
+  [class*="st-key-deret_kpi"] > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"], [class*="st-key-deret_kpi"] > [data-testid="stHorizontalBlock"] {gap: 8px}
+  [class*="st-key-deret_kpi"] > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"], [class*="st-key-deret_kpi"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {flex: 1 1 calc(50% - 8px); min-width: calc(50% - 8px)}
+  [class*="st-key-kpi"] h3 {font-size: 21px !important}
+  [class*="st-key-kpi"] h4 {font-size: 14.5px !important}
+  [class*="st-key-kpi"] {min-height: 105px}
+  [data-testid="stTable"] table {min-width: 520px}
+  h1 {font-size: 19px !important}
+  .st-key-strip [data-testid="stColumn"] {min-width: 46px; flex: 1 0 46px}
+  [class*="st-key-kpi"] [data-testid="stImage"] {display: none}
+  .st-key-kartu_pertumbuhan_volume_laka [data-testid="stTable"] table {min-width: 0}
+  .st-key-peta {height: 235px !important; max-height: 235px}
+  .st-key-peta > div {margin-top: -60px}
+}

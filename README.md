@@ -9,7 +9,7 @@ Dashboard prediksi laka, kunjungan RS, dan pengajuan klaim selama Nataru dan Leb
 | `gaya.css` | Warna, jarak, dan bentuk kartu |
 | `models/` | Model terlatih dari notebook. Booster XGBoost disimpan sebagai JSON di dalam joblib |
 | `data/` | Fitur, riwayat, dan hasil uji dari notebook |
-| `static/` | Font Poppins dan logo |
+| `static/` | Logo dan `poppins.css` (font Poppins) |
 
 Model dimuat dan prediksi dihitung saat aplikasi dibuka. Tidak ada pelatihan ulang.
 
