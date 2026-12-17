@@ -127,18 +127,18 @@ def kisi(wadah, nama, kepala, baris, lebar, klik, total=None, urut=False, gulir=
             k.markdown(x or " ")
 
 
-def batang(wadah, nama, porsi, teks, kunci_):
-    """Baris label, batang di atas lintasan abu, dan nilai di kanan."""
+def batang(wadah, nama, porsi, teks, kunci_, letak=(.36, .74), penuh=100):
+    """Baris label, batang di atas lintasan abu, dan nilai di kanan. penuh = persen saat batang terisi penuh."""
     y = list(range(len(nama)))
     fig = go.Figure([
-        go.Bar(y=y, x=[100] * len(y), orientation="h", marker=dict(color="#edf4fa", cornerradius=5), width=.4, hoverinfo="skip"),
+        go.Bar(y=y, x=[penuh] * len(y), orientation="h", marker=dict(color="#edf4fa", cornerradius=5), width=.4, hoverinfo="skip"),
         go.Bar(y=y, x=porsi, orientation="h", marker=dict(color="#117fae", cornerradius=5), width=.4, customdata=list(zip(nama, teks)),
                hovertemplate="%{customdata[0]}: %{customdata[1]}<extra></extra>")])
-    for i, (a, b) in enumerate(zip(nama, teks)):
-        fig.add_annotation(x=0, xref="paper", y=i, text=a, showarrow=False, xanchor="left")
-        fig.add_annotation(x=1, xref="paper", y=i, text=f"<b>{b}</b>", showarrow=False, xanchor="right")
-    fig.update_layout(barmode="overlay")
-    fig.update_xaxes(visible=False, range=[0, 100], domain=[.36, .74], fixedrange=True)
+    # Semua label dipasang sekaligus. Memasangnya satu per satu sangat lambat untuk daftar panjang.
+    label = lambda x, i, t, sisi: dict(x=x, xref="paper", y=i, text=t, showarrow=False, xanchor=sisi)
+    catatan = [label(0, i, a, "left") for i, a in enumerate(nama)] + [label(1, i, f"<b>{b}</b>", "right") for i, b in enumerate(teks)]
+    fig.update_layout(barmode="overlay", annotations=catatan)
+    fig.update_xaxes(visible=False, range=[0, penuh], domain=list(letak), fixedrange=True)
     fig.update_yaxes(visible=False, range=[len(y) - .5, -.5], fixedrange=True)
     gambar(wadah, fig, 33 * len(y) + 4, kunci_, 2)
 
@@ -357,18 +357,29 @@ def ringkasan():
 
 
 # ---------- 02 Profil historis ----------
-PROFIL = [("kelompok_usia", "Usia korban"), ("pekerjaan", "Pekerjaan"), ("jenis_kelamin", "Jenis kelamin"),
-          ("posisi_korban", "Posisi korban"), ("kelompok_jam_kejadian", "Jam kejadian"), ("lokasi_kejadian", "Lokasi kejadian"),
-          ("jenis_jalan", "Jenis jalan"), ("kondisi_cahaya", "Kondisi cahaya"), ("Motor", "Melibatkan motor"),
-          ("Bus", "Melibatkan bus"), ("cuaca", "Cuaca"), ("status_tol", "Tol dan non-tol")]
+# Tiap baris: jumlah batang yang langsung terlihat, lalu kartu-kartunya. Sisanya digulir di dalam kartu.
+PROFIL = [(4, [("kelompok_usia", "Usia korban"), ("posisi_korban", "Posisi korban")]),
+          (9, [("pekerjaan", "Pekerjaan"), ("kelompok_jam_kejadian", "Jam kejadian")]),
+          (7, [("lokasi_kejadian", "Lokasi kejadian"), ("kendaraan", "Jenis kendaraan")]),
+          (5, [("jenis_jalan", "Jenis jalan"), ("cuaca", "Cuaca")]),
+          (3, [("jenis_kelamin", "Jenis kelamin"), ("kondisi_cahaya", "Kondisi cahaya"), ("status_tol", "Tol dan non-tol")])]
+KENDARAAN = ["Motor", "Mobil", "Truk", "Bus", "Lainnya"]
 KORBAN = {"kelompok_usia", "pekerjaan", "jenis_kelamin", "posisi_korban"}
 
 
 def isi_profil():
     z = o.baca("profil")
-    z = z[(z.periode_pam == lalu) & z.kode_kantor.isin(kode)]
+    z = z[(z.periode_pam == lalu) & z.kode_kantor.isin(kode) & ~z.variabel.isin(["Motor", "Bus"])]
+    lokasi = z.variabel == "lokasi_kejadian"
+    z = z.assign(kategori=z.kategori.where(~lokasi, z.kategori + " - " + z.kode_kantor.map(kantor.nama_kanwil)))
     z = z.groupby(["variabel", "kategori"], sort=False).jumlah.sum().reset_index()
     z["porsi"] = 100 * z.jumlah / z.groupby("variabel").jumlah.transform("sum")
+    # Satu kejadian dapat melibatkan beberapa kendaraan, jadi pembaginya jumlah kejadian.
+    v = o.baca("kendaraan")
+    v = v[(v.periode_pam == lalu) & v.kode_kantor.isin(kode)][["kejadian", *KENDARAAN]].sum()
+    if v.kejadian:
+        z = pd.concat([z, pd.DataFrame({"variabel": "kendaraan", "kategori": KENDARAAN, "jumlah": [int(v[k]) for k in KENDARAAN],
+                                        "porsi": [100 * v[k] / v.kejadian for k in KENDARAAN]})], ignore_index=True)
     return z
 
 
@@ -378,16 +389,23 @@ def profil_historis():
     for n, (w, label, v) in enumerate(zip(st.container(key="deret_kpi").columns(4), ["Kejadian laka", "Total korban", "Korban MD awal", "Korban LL awal"],
                                           [h.Laka_lalu.sum(), (h.MD_lalu + h.LL_lalu).sum(), h.MD_lalu.sum(), h.LL_lalu.sum()]), 1):
         kpi(w, n, label, o.angka(v))
-    for i in range(0, len(PROFIL), 2):
-        for w, (nama, teks) in zip(st.container(key=f"tumpuk_profil_{i}").columns([1.7, 1], vertical_alignment="center"), PROFIL[i:i + 2]):
+    for i, (terlihat, baris) in enumerate(PROFIL):
+        for w, (nama, teks) in zip(st.container(key=f"tumpuk_profil_{i}").columns(len(baris)), baris):
             a = z[z.variabel == nama]
             if nama == "kelompok_usia":
                 a = a.set_index("kategori").reindex(["0–5", "6–25", "26–55", "≥56"]).dropna().reset_index()
             else:
                 a = a.sort_values("kategori") if nama == "kelompok_jam_kejadian" else a.sort_values("jumlah", ascending=False, kind="stable")
-            c = kartu(teks, f"{o.angka(a.jumlah.sum())} {'korban' if nama in KORBAN else 'kejadian'}", w)
+            ket, opsi = f"{o.angka(a.jumlah.sum())} {'korban' if nama in KORBAN else 'kejadian'}", {}
+            if nama == "kendaraan":
+                ket = f"{o.angka(h.Laka_lalu.sum())} kejadian. Satu kejadian dapat melibatkan beberapa kendaraan."
+            if nama == "lokasi_kejadian" and len(a):
+                ket += f" di {len(a)} lokasi. Panjang batang dibandingkan dengan lokasi terbanyak."
+                ket += " Gulir untuk melihat semuanya." if len(a) > terlihat else ""
+                opsi = dict(letak=(.5, .76), penuh=a.porsi.max())
+            c = kartu(teks, ket, w, "stretch").container(key=f"daftar_{nama}", height=33 * terlihat + 12, border=False)
             if len(a):
-                batang(c, a.kategori.tolist(), a.porsi.tolist(), [f"{o.angka(n)} · {o.angka(p, 2)}%" for n, p in zip(a.jumlah, a.porsi)], f"profil_{nama}")
+                batang(c, a.kategori.tolist(), a.porsi.tolist(), [f"{o.angka(n)} · {o.angka(p, 2)}%" for n, p in zip(a.jumlah, a.porsi)], f"profil_{nama}", **opsi)
 
     s = df[["Kunjungan_lalu", "Klaim_lalu", "GL", "Bayar", "Nominal", "Pengajuan"]].sum()
     tabel(kartu("Aktivitas pelayanan", "Berdasarkan tanggal transaksi"),
@@ -410,10 +428,9 @@ def profil_historis():
     fig = go.Figure(go.Heatmap(z=penuh, zmin=-1.5, zmax=8.5, colorscale=skala, showscale=False, xgap=2, ygap=2, customdata=tip,
                                hovertemplate="%{customdata}<extra></extra>"))
     angka_ = np.block([[m, m.sum(1, keepdims=True)], [m.sum(0, keepdims=True), m.sum(keepdims=True).reshape(1, 1)]])
-    for a in range(ny + 1):
-        for b in range(nx + 1):
-            fig.add_annotation(x=b, y=a, text=f"<b>{o.angka(angka_[a, b])}</b>", showarrow=False,
-                               font=dict(size=11, color="white" if penuh[a, b] >= 6 else "#062e52"))
+    fig.update_layout(annotations=[dict(x=b, y=a, text=f"<b>{o.angka(angka_[a, b])}</b>", showarrow=False,
+                                        font=dict(size=11, color="white" if penuh[a, b] >= 6 else "#062e52"))
+                                   for a in range(ny + 1) for b in range(nx + 1)])
     fig.update_xaxes(tickvals=list(range(nx + 1)), ticktext=[*hari_, "Total"], side="top", showgrid=False, zeroline=False, fixedrange=True, tickfont_size=10.5)
     fig.update_yaxes(tickvals=list(range(ny + 1)), ticktext=[*slot, "Total"], autorange="reversed", showgrid=False, zeroline=False, fixedrange=True, tickfont_size=10.5)
     fig.update_xaxes(automargin=True)

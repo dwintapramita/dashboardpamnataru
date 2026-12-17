@@ -115,6 +115,9 @@ h2 {font-size: 15px !important; font-weight: 600 !important; padding: 0 !importa
 [class*="st-key-kanan_"] p span:nth-of-type(2), [class*="st-key-kiri_seluruh"] p span:nth-of-type(2) {color: #ef9342 !important}
 [class*="st-key-kanan_"] p span, [class*="st-key-kiri_"] p span {font-size: 16px; line-height: 1}
 
+/* Daftar yang digulir di dalam kartu */
+[class*="st-key-daftar_"] {padding: 0 8px 0 0 !important; scrollbar-width: thin; scrollbar-color: #b7cddd transparent; scrollbar-gutter: stable}
+
 /* Menyesuaikan lebar layar */
 [class*="st-key-kpi"] {overflow: hidden}
 [class*="st-key-kpi"] :is(h3, h4) {white-space: nowrap}
@@ -171,4 +174,5 @@ h2 {font-size: 15px !important; font-weight: 600 !important; padding: 0 !importa
   .st-key-kartu_pertumbuhan_volume_laka [data-testid="stTable"] table {min-width: 0}
   .st-key-peta {height: 235px !important; max-height: 235px}
   .st-key-peta > div {margin-top: -60px}
+  .st-key-daftar_lokasi_kejadian > * {min-width: 440px}
 }
